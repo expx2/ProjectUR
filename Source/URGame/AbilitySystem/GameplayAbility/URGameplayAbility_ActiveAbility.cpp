@@ -1,16 +1,13 @@
 // Written by EXPx2
 
-
 #include "AbilitySystem/GameplayAbility/URGameplayAbility_ActiveAbility.h"
 
 #include "AbilitySystemBlueprintLibrary.h"
 #include "AbilitySystemGlobals.h"
-#include "URGame.h"
 #include "Abilities/GameplayAbilityTargetActor_GroundTrace.h"
 #include "Abilities/Tasks/AbilityTask_WaitTargetData.h"
 #include "AbilitySystem/AbilityTask/AbilityTask_AbilityActionTimeline.h"
 #include "AbilitySystem/AbilityTask/AbilityTask_LookTarget.h"
-#include "AbilitySystem/AbilityTask/AbilityTask_SimpleWaitTargetData.h"
 #include "AbilitySystem/AbilityTask/AbilityActionTask/AbilityActionTask_Custom.h"
 #include "AbilitySystem/AttributeSet/URPlayerResourceSet.h"
 #include "AbilitySystem/GameplayEffect/URHitGameplayEffectContext.h"
@@ -25,7 +22,6 @@
 #include "GameFramework/GameStateBase.h"
 #include "GameplayTags/URGameplayTags.h"
 #include "Interface/URDamageableInterface.h"
-#include "Interface/URTargetableInterface.h"
 #include "Player/URGamePlayerController.h"
 
 #if WITH_EDITOR
@@ -253,7 +249,7 @@ EDataValidationResult UURGameplayAbility_ActiveAbility::IsDataValid(class FDataV
 
 	for (int i = 0; i < Actions.Num(); ++i)
 	{
-		const FURAbilityActionBase* Action = Actions[i].GetPtr();
+		const UURAbilityAction* Action = Actions[i].Get();
 		if (!Action)
 		{
 			Context.AddError(FText::Format(LOCTEXT("MissingAction", "{0} 액션이 None입니다."), i));
@@ -263,7 +259,7 @@ EDataValidationResult UURGameplayAbility_ActiveAbility::IsDataValid(class FDataV
 
 		if (!Action->HasValidData())
 		{
-			Context.AddError(FText::Format(LOCTEXT("InvalidAction", "{0}({1}) 액션의 설정이 잘못되었습니다."), Actions[i].GetScriptStruct()->GetDisplayNameText(), i));
+			Context.AddError(FText::Format(LOCTEXT("InvalidAction", "{0}({1}) 액션의 설정이 잘못되었습니다."), Action->GetClass()->GetDisplayNameText(), i));
 			Result = EDataValidationResult::Invalid;
 		}
 	}
@@ -960,33 +956,42 @@ void UURGameplayAbility_ActiveAbility::ActionAbility(
 		return;
 	}
 
+	// // A안: 단순 RTT / 2 
+	const double ServerTime = GetWorld()->GetGameState()->GetServerWorldTimeSeconds();
+	ActionTimeSeconds = ServerTime;
 	if (IsForRemoteClient())
 	{
-		// 서버에선 지연시간 보정을 위해 클라이언트의 Action 시작 시간 수신 대기
-		UAbilityTask_SimpleWaitTargetData* SimpleWaitTargetData =
-			UAbilityTask_SimpleWaitTargetData::SimpleWaitTargetData(this, URGameplayTags::TargetData_Time);
-		SimpleWaitTargetData->ValidData.AddUniqueDynamic(this, &ThisClass::ValidateActionTimeTargetData);
-		SimpleWaitTargetData->TimeOut.AddUniqueDynamic(this, &ThisClass::HandleActionTimeOut);
-		SimpleWaitTargetData->ReadyForActivation();
-		return;
+		const float Latency = GetLatencyCompensationSeconds();
+		ActionTimeSeconds -= Latency;
 	}
-
-	const double ServerTime = GetWorld()->GetGameState()->GetServerWorldTimeSeconds();
-	ClientDoActionTime = ServerTime;
-
-	if (IsPredictingClient())
-	{
-		// 예측 클라이언트의 Action 시간 전송
-		FGameplayAbilityTargetData_Time* TimeTargetData = new FGameplayAbilityTargetData_Time(ServerTime);
-		const FGameplayAbilityTargetDataHandle TargetDataHandle(TimeTargetData);
-
-		GetAbilitySystemComponentFromActorInfo()->CallServerSetReplicatedTargetData(
-			GetCurrentAbilitySpecHandle(),
-			GetCurrentActivationInfo().GetActivationPredictionKey(),
-			TargetDataHandle,
-			URGameplayTags::TargetData_Time,
-			ActivationInfo.GetActivationPredictionKey());
-	}
+	
+	// // B안: 클라이언트에서 시작 시점 전송
+	// if (IsForRemoteClient())
+	// {
+	// 	// 서버에선 지연시간 보정을 위해 클라이언트의 Action 시작 시간 수신 대기
+	// 	UAbilityTask_SimpleWaitTargetData* SimpleWaitTargetData =
+	// 		UAbilityTask_SimpleWaitTargetData::SimpleWaitTargetData(this, URGameplayTags::TargetData_Time);
+	// 	SimpleWaitTargetData->ValidData.AddUniqueDynamic(this, &ThisClass::ValidateActionTimeTargetData);
+	// 	SimpleWaitTargetData->TimeOut.AddUniqueDynamic(this, &ThisClass::HandleActionTimeOut);
+	// 	SimpleWaitTargetData->ReadyForActivation();
+	// 	return;
+	// }
+	//
+	// const double ServerTime = GetWorld()->GetGameState()->GetServerWorldTimeSeconds();
+	// ActionTimeSeconds = ServerTime;
+	//
+	// if (IsPredictingClient())
+	// {
+	// 	// 예측 클라이언트의 Action 시간 전송
+	// 	FGameplayAbilityTargetData_Time* TimeTargetData = new FGameplayAbilityTargetData_Time(ServerTime);
+	// 	const FGameplayAbilityTargetDataHandle TargetDataHandle(TimeTargetData);
+	// 	GetAbilitySystemComponentFromActorInfo()->CallServerSetReplicatedTargetData(
+	// 		GetCurrentAbilitySpecHandle(),
+	// 		GetCurrentActivationInfo().GetActivationPredictionKey(),
+	// 		TargetDataHandle,
+	// 		URGameplayTags::TargetData_Time,
+	// 		ActivationInfo.GetActivationPredictionKey());
+	// }
 
 	PlayActionTimeline(Handle, ActorInfo, ActivationInfo);
 }
@@ -1016,14 +1021,52 @@ void UURGameplayAbility_ActiveAbility::ValidateActionTimeTargetData(const FGamep
 
 	/**
 	 * Note: 클라이언트의 GameState->GetServerWorldTimeSeconds()도 서버에서 복제되기 때문에 단방향 Latency만큼 늦음
-	 * 즉 서버의 현재 시간 - 클라이언트가 보낸 시간은 RTT임
-	 * 보정을 위해 Latency에 0.5를 곱해야하나?
+	 * 즉 서버의 현재 시간 - 클라이언트가 보낸 서버 시간은 RTT임.
 	 */
-
 	const double ServerTime = GetWorld()->GetGameState()->GetServerWorldTimeSeconds();
 	const double ClientTime = TimeTargetData->Time;
-	double Latency = ServerTime - ClientTime;
+	double Latency = (ServerTime - ClientTime) * 0.5f;
 
+	const UNetConnection* NetConnection = nullptr;
+	if (const AActor* OwnerActor = GetOwningActorFromActorInfo())
+	{
+		NetConnection = OwnerActor->GetNetConnection();
+	}
+	if (!NetConnection)
+	{
+		if (const AActor* AvatarActor = GetAvatarActorFromActorInfo())
+		{
+			NetConnection = AvatarActor->GetNetConnection();
+		}
+	}
+	
+	if (NetConnection && NetConnection->AvgLag > SMALL_NUMBER)
+	{
+		// 클라이언트가 보낸 시간을 신뢰하지 않는다.
+		// AvgLag을 상한으로 두어 과대 보정을 막는다.
+		Latency = FMath::Clamp(FMath::Min(NetConnection->AvgLag * 0.5f, Latency), 0.f, MaxLatencyCompensation);
+	}
+	else
+	{
+		// Note: 원격 클라이언트인데 연결 정보를 얻지 못했다면 클라이언트의 타임 스탬프를 신뢰하지 않는다?
+		// Latency = FMath::Clamp(Latency, 0.0f, MaxLatencyCompensation);
+		Latency = 0.f;
+	}
+
+	ActionTimeSeconds = ServerTime - Latency;
+
+	PlayActionTimeline(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo(), GetCurrentActivationInfo());
+}
+
+void UURGameplayAbility_ActiveAbility::HandleActionTimeOut()
+{
+	check(IsForRemoteClient()); // 서버에서만 실행되어야 함
+
+	EndAbilityAsFailed(URGameplayTags::TAG_Ability_Fail_Networking);
+}
+
+float UURGameplayAbility_ActiveAbility::GetLatencyCompensationSeconds() const
+{
 	const UNetConnection* NetConnection = nullptr;
 	if (const AActor* OwnerActor = GetOwningActorFromActorInfo())
 	{
@@ -1039,30 +1082,13 @@ void UURGameplayAbility_ActiveAbility::ValidateActionTimeTargetData(const FGamep
 
 	if (NetConnection && NetConnection->AvgLag > SMALL_NUMBER)
 	{
-		// 클라이언트가 보낸 시간을 전적으로 신뢰하지 않고 평균 RTT와 비교하여 사용한다
-		UR_LOG(LogUR, Log, TEXT("Validate Action Time AvgLag %f | Latency %f (%f | %f)"), NetConnection->AvgLag, Latency, TimeTargetData->Time, ServerTime);
-		Latency = FMath::Clamp(FMath::Min(NetConnection->AvgLag, Latency), 0.f, MaxLatencyCompensation);
+		return FMath::Clamp(NetConnection->AvgLag * 0.5f, 0.f, MaxLatencyCompensation);
 	}
-	else
-	{
-		// Note: 원격 클라이언트인데 연결 정보를 얻지 못했다면 클라이언트의 타임 스탬프를 신뢰하지 않는다?
-		// => 연결 정보를 얻지 못 할 경우가 많지 않고 PVE라 그냥 신뢰함.
-		Latency = FMath::Clamp(Latency, 0.0f, MaxLatencyCompensation);
-	}
-
-	ClientDoActionTime = ServerTime - Latency;
-
-	PlayActionTimeline(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo(), GetCurrentActivationInfo());
+	
+	return 0.f;
 }
 
-void UURGameplayAbility_ActiveAbility::HandleActionTimeOut()
-{
-	check(IsForRemoteClient()); // 서버에서만 실행되어야 함
-
-	EndAbilityAsFailed(URGameplayTags::TAG_Ability_Fail_Networking);
-}
-
-void UURGameplayAbility_ActiveAbility::PlayActionTimeline(
+void UURGameplayAbility_ActiveAbility:: PlayActionTimeline(
 	const FGameplayAbilitySpecHandle Handle,
 	const FGameplayAbilityActorInfo* ActorInfo,
 	const FGameplayAbilityActivationInfo ActivationInfo)
@@ -1125,7 +1151,7 @@ void UURGameplayAbility_ActiveAbility::PlayActionTimeline(
 	}
 
 	const double ServerTime = GetWorld()->GetGameState()->GetServerWorldTimeSeconds();
-	const float Latency = ServerTime - ClientDoActionTime;
+	const float Latency = ServerTime - ActionTimeSeconds;
 
 	FURAbilityActionContext Context;
 	Context.Location = TargetLocation;

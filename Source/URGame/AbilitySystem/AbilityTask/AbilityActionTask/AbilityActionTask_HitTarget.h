@@ -21,7 +21,7 @@ class URGAME_API UAbilityActionTask_HitTarget : public UAbilityActionTask
 	GENERATED_BODY()
 
 public:
-	static UAbilityActionTask_HitTarget* HitTarget(class UURGameplayAbility_ActiveAbility* OwningAbility, const FURAbilityAction_HitTarget& ActionData, AActor* TargetActor, float ElapsedTime);
+	static UAbilityActionTask_HitTarget* HitTarget(class UURGameplayAbility_ActiveAbility* OwningAbility, const UURAbilityActionHitTarget& ActionData, AActor* TargetActor, float ElapsedTime);
 
 	virtual void TickTask(float DeltaTime) override;
 
@@ -38,7 +38,8 @@ protected:
 
 	void SetPhase(EURHitTargetTaskPhase NewPhase);
 
-	FURAbilityAction_HitTarget ActionData;
+	UPROPERTY(Transient)
+	TObjectPtr<const UURAbilityActionHitTarget> ActionData;
 	TWeakObjectPtr<AActor> AbilityTargetActor;
 	float ElapsedTime;
 

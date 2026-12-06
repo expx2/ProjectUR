@@ -25,7 +25,7 @@ class URGAME_API UAbilityActionTask_TraceAtLocation : public UAbilityActionTask
 	GENERATED_BODY()
 	
 public:
-	static UAbilityActionTask_TraceAtLocation* TraceAtLocation(UURGameplayAbility_ActiveAbility* OwningAbility, const FURAbilityAction_TraceAtLocation& ActionData, AActor* TargetActor, const FVector& TargetLocation, float ElapsedTime);
+	static UAbilityActionTask_TraceAtLocation* TraceAtLocation(UURGameplayAbility_ActiveAbility* OwningAbility, const UURAbilityActionTraceAtLocation& ActionData, AActor* TargetActor, const FVector& TargetLocation, float ElapsedTime);
 	
 	virtual void TickTask(float DeltaTime) override;
 	
@@ -44,7 +44,8 @@ protected:
 	
 	void SetPhase(EURTraceAtLocationTaskPhase NewPhase);
 	
-	FURAbilityAction_TraceAtLocation ActionData;
+	UPROPERTY(Transient)
+	TObjectPtr<const UURAbilityActionTraceAtLocation> ActionData;
 	
 	TWeakObjectPtr<AActor> AbilityTargetActor;
 	FVector TargetLocation;

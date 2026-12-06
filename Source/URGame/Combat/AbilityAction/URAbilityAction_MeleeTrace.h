@@ -9,15 +9,15 @@
 
 #include "URAbilityAction_MeleeTrace.generated.h"
 
-USTRUCT(BlueprintType, meta=(DisplayName="Melee Trace"))
-struct FURAbilityAction_MeleeTrace : public FURAbilityActionBase
+UCLASS(meta=(DisplayName="Melee Trace"))
+class URGAME_API UURAbilityActionMeleeTrace : public UURAbilityAction
 {
 	GENERATED_BODY()
 	
 public:
-	virtual bool HasValidData() const override;
+	virtual bool HasValidData_Implementation() const override;
 	
-	virtual FURAbilityActionStartResult TryStartAbilityAction(class UURGameplayAbility_ActiveAbility* Ability, FURAbilityActionContext& InContext, const float TimelineElapsed) const override;
+	virtual FURAbilityActionStartResult TryStartAbilityAction_Implementation(class UURGameplayAbility_ActiveAbility* Ability, FURAbilityActionContext& InContext, const float TimelineElapsed) const override;
 
 	/** 캐스팅 여부 */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="UR|Casting")

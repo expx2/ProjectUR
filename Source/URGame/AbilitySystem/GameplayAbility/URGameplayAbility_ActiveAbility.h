@@ -6,11 +6,8 @@
 #include "AbilitySystem/GameplayAbility/URGameplayAbility.h"
 #include "Combat/AbilityAction/URAbilityActionBase.h"
 #include "Definitions/URFaction.h"
-#include "StructUtils/InstancedStruct.h"
 #include "URGameplayAbility_ActiveAbility.generated.h"
 
-struct FURAbilityActionBase;
-struct FInstancedStruct;
 enum class EURFaction : uint8;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FActiveAbilityEndedDelegate);
@@ -189,6 +186,8 @@ protected:
 	UFUNCTION()
 	void HandleActionTimeOut();
 
+	float GetLatencyCompensationSeconds() const;
+	
 	void PlayActionTimeline(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo);
 	
 	UFUNCTION()
@@ -261,8 +260,8 @@ protected:
 	float UseRange = 2000.f;
 	
 	/** 실행할 Action 목록 */
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="UR", meta=(ExcludeBaseStruct))
-	TArray<TInstancedStruct<FURAbilityActionBase>> Actions;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="UR", Instanced)
+	TArray<TObjectPtr<UURAbilityAction>> Actions;
 	
 	/** 어빌리티 활성화 시간. Actions 실행이 모두 완료되어도 이 시간 동안은 어빌리티가 활성화 상태로 남는다. 0 이하일 경우 Actions 모두 종료 시 종료한다. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="UR", meta=(Units="s"))
@@ -294,7 +293,7 @@ protected:
 	FVector TargetLocation;
 	
 	// Action 시작 시간
-	double ClientDoActionTime = -1.f;
+	double ActionTimeSeconds = -1.f;
 	
 	FTimerHandle ActiveDurationTimerHandle;
 	

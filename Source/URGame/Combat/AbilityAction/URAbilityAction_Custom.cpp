@@ -6,12 +6,12 @@
 #include "AbilitySystem/AbilityTask/AbilityActionTask/AbilityActionTask_Custom.h"
 #include "AbilitySystem/GameplayAbility/URGameplayAbility_ActiveAbility.h"
 
-bool FURAbilityAction_Custom::HasValidData() const
+bool UURAbilityActionCustom::HasValidData_Implementation() const
 {
 	return true;
 }
 
-FURAbilityActionStartResult FURAbilityAction_Custom::TryStartAbilityAction(
+FURAbilityActionStartResult UURAbilityActionCustom::TryStartAbilityAction_Implementation(
 	UURGameplayAbility_ActiveAbility* Ability,
 	FURAbilityActionContext& InContext, 
 	const float TimelineElapsed) const

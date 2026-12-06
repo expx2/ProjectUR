@@ -5,7 +5,7 @@
 
 #include "AbilitySystem/AbilityTask/AbilityActionTask/AbilityActionTask_TraceAtLocation.h"
 
-bool FURAbilityAction_TraceAtLocation::HasValidData() const
+bool UURAbilityActionTraceAtLocation::HasValidData_Implementation() const
 {
 	if (!Shape.IsValid() ||
 		MaxTargetCount < 1 || 
@@ -26,7 +26,7 @@ bool FURAbilityAction_TraceAtLocation::HasValidData() const
 	return true;
 }
 
-FURAbilityActionStartResult FURAbilityAction_TraceAtLocation::TryStartAbilityAction(
+FURAbilityActionStartResult UURAbilityActionTraceAtLocation::TryStartAbilityAction_Implementation(
 	UURGameplayAbility_ActiveAbility* Ability,
 	FURAbilityActionContext& InContext, 
 	const float TimelineElapsed) const

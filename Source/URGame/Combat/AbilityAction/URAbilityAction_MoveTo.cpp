@@ -7,7 +7,7 @@
 #include "Kismet/KismetMathLibrary.h"
 #include "URGame/AbilitySystem/GameplayAbility/URGameplayAbility_ActiveAbility.h"
 
-FURAbilityActionStartResult FURAbilityAction_MoveTo::TryStartAbilityAction(
+FURAbilityActionStartResult UURAbilityActionMoveTo::TryStartAbilityAction_Implementation(
 	UURGameplayAbility_ActiveAbility* Ability, 
 	FURAbilityActionContext& InContext, 
 	const float TimelineElapsed) const

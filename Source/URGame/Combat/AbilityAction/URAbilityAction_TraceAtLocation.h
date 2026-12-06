@@ -9,15 +9,15 @@
 
 #include "URAbilityAction_TraceAtLocation.generated.h"
 
-USTRUCT(BlueprintType, meta=(DisplayName="Trace At Location"))
-struct FURAbilityAction_TraceAtLocation : public FURAbilityActionBase
+UCLASS(meta=(DisplayName="Trace At Location"))
+class URGAME_API UURAbilityActionTraceAtLocation : public UURAbilityAction
 {
 	GENERATED_BODY()
 	
 public:
-	virtual bool HasValidData() const override;
+	virtual bool HasValidData_Implementation() const override;
 	
-	virtual FURAbilityActionStartResult TryStartAbilityAction(class UURGameplayAbility_ActiveAbility* Ability, FURAbilityActionContext& InContext, const float TimelineElapsed) const override;
+	virtual FURAbilityActionStartResult TryStartAbilityAction_Implementation(class UURGameplayAbility_ActiveAbility* Ability, FURAbilityActionContext& InContext, const float TimelineElapsed) const override;
 
 	/** 캐스팅 여부 */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="UR|Casting")

@@ -42,7 +42,7 @@ class URGAME_API UAbilityActionTask_FindTargetAndTrace : public UAbilityActionTa
 	GENERATED_BODY()
 	
 public:
-	static UAbilityActionTask_FindTargetAndTrace* FindTargetAndTrace(UURGameplayAbility_ActiveAbility* OwningAbility, const FURAbilityAction_FindTargetAndTrace& ActionData, AActor* TargetActor, float ElapsedTime);
+	static UAbilityActionTask_FindTargetAndTrace* FindTargetAndTrace(UURGameplayAbility_ActiveAbility* OwningAbility, const UURAbilityActionFindTargetAndTrace& ActionData, AActor* TargetActor, float ElapsedTime);
 	
 	virtual void TickTask(float DeltaTime) override;
 	
@@ -67,7 +67,8 @@ protected:
 	
 	void GetLocationAndDirection(FVector& Location, FVector& Direction) const;
 	
-	FURAbilityAction_FindTargetAndTrace ActionData;
+	UPROPERTY(Transient)
+	TObjectPtr<const UURAbilityActionFindTargetAndTrace> ActionData;
 	TWeakObjectPtr<AActor> AbilityTargetActor;
 	float ElapsedTime;
 	

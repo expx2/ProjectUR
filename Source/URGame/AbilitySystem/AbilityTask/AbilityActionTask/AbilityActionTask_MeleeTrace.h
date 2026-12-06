@@ -25,7 +25,7 @@ class URGAME_API UAbilityActionTask_MeleeTrace : public UAbilityActionTask
 	GENERATED_BODY()
 	
 public:
-	static UAbilityActionTask_MeleeTrace* MeleeTrace(UURGameplayAbility_ActiveAbility* OwningAbility, const FURAbilityAction_MeleeTrace& ActionData, AActor* TargetActor, float ElapsedTime);
+	static UAbilityActionTask_MeleeTrace* MeleeTrace(UURGameplayAbility_ActiveAbility* OwningAbility, const UURAbilityActionMeleeTrace& ActionData, AActor* TargetActor, float ElapsedTime);
 	
 	virtual void TickTask(float DeltaTime) override;
 	
@@ -46,7 +46,8 @@ protected:
 	
 	void GetLocationAndDirection(FVector& Location, FVector& Direction) const;
 	
-	FURAbilityAction_MeleeTrace ActionData;
+	UPROPERTY(Transient)
+	TObjectPtr<const UURAbilityActionMeleeTrace> ActionData;
 	
 	TWeakObjectPtr<AActor> AbilityTargetActor;
 	TWeakObjectPtr<class AAbilityIndicatorActor> Indicator;

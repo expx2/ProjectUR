@@ -8,15 +8,15 @@
 
 #include "URAbilityAction_HitTarget.generated.h"
 
-USTRUCT(BlueprintType, meta=(DisplayName="Hit Target"))
-struct FURAbilityAction_HitTarget : public FURAbilityActionBase
+UCLASS(meta=(DisplayName="Hit Target"))
+class URGAME_API UURAbilityActionHitTarget : public UURAbilityAction
 {
 	GENERATED_BODY()
 
 public:
-	virtual bool HasValidData() const override;
+	virtual bool HasValidData_Implementation() const override;
 
-	virtual FURAbilityActionStartResult TryStartAbilityAction(class UURGameplayAbility_ActiveAbility* Ability, FURAbilityActionContext& InContext, const float TimelineElapsed) const override;
+	virtual FURAbilityActionStartResult TryStartAbilityAction_Implementation(class UURGameplayAbility_ActiveAbility* Ability, FURAbilityActionContext& InContext, const float TimelineElapsed) const override;
 	
 	/** 타격 수 */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="UR", meta=(ClampMin=1, UIMin=1))

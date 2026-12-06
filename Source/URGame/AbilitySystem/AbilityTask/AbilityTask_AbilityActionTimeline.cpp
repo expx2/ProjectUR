@@ -10,11 +10,10 @@
 #include "Combat/AbilityAction/URAbilityActionBase.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameplayTags/URGameplayTags.h"
-#include "StructUtils/InstancedStruct.h"
 
 UAbilityTask_AbilityActionTimeline* UAbilityTask_AbilityActionTimeline::AbilityActionTimeline(
 	UURGameplayAbility_ActiveAbility* OwningAbility,
-	const TArray<TInstancedStruct<FURAbilityActionBase>>& Actions,
+	const TArray<TObjectPtr<UURAbilityAction>>& Actions,
 	const FURAbilityActionContext& ActionContext,
 	const double LatencyCompensation,
 	const FFloatRange& BlockMovementTimeRange,
@@ -76,7 +75,7 @@ void UAbilityTask_AbilityActionTimeline::Activate()
 	
 	for (int i = 0; i < ActionCount; ++i)
 	{
-		const FURAbilityActionBase* AbilityAction = Actions[i].GetPtr<FURAbilityActionBase>();
+		const UURAbilityAction* AbilityAction = Actions[i].Get();
 		
 		if (!AbilityAction || !AbilityAction->HasValidData())
 		{
@@ -122,7 +121,7 @@ void UAbilityTask_AbilityActionTimeline::UpdateActions(const double CurrentSecon
 			continue;
 		}
 		
-		const FURAbilityActionBase* AbilityAction = Actions[i].GetPtr<FURAbilityActionBase>();
+		const UURAbilityAction* AbilityAction = Actions[i].Get();
 		
 		if (CurrentSeconds < ActivationWorldSeconds + AbilityAction->StartTime)
 		{
@@ -326,7 +325,7 @@ void UAbilityTask_AbilityActionTimeline::HandleTaskFailed(UAbilityActionTask* Ta
 	}
 
 	ActionStates[*Index] = EURAbilityActionState::Continued;
-	const FURAbilityActionBase* AbilityAction = Actions[*Index].GetPtr<FURAbilityActionBase>();
+	const UURAbilityAction* AbilityAction = Actions[*Index].Get();
 	AsyncTaskMap.Remove(Task);
 	if (AbilityAction->FailedPolicy == EAbilityActionFailedPolicy::Type::AbortTimeline)
 	{

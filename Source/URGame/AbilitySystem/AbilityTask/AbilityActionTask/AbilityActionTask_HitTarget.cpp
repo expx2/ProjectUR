@@ -11,13 +11,13 @@
 
 UAbilityActionTask_HitTarget* UAbilityActionTask_HitTarget::HitTarget(
 	UURGameplayAbility_ActiveAbility* OwningAbility,
-	const FURAbilityAction_HitTarget& ActionData,
+	const UURAbilityActionHitTarget& ActionData,
 	AActor* TargetActor,
 	const float ElapsedTime)
 {
 	UAbilityActionTask_HitTarget* Task = NewAbilityTask<UAbilityActionTask_HitTarget>(OwningAbility);
 	Task->bTickingTask = true;
-	Task->ActionData = ActionData;
+	Task->ActionData = &ActionData;
 	Task->AbilityTargetActor = TargetActor;
 	Task->ElapsedTime = FMath::Max(ElapsedTime, 0.0f);
 	return Task;
@@ -78,13 +78,13 @@ void UAbilityActionTask_HitTarget::DoAction()
 
 	ActionCount++;
 
-	if (ActionCount >= ActionData.HitCount)
+	if (ActionCount >= ActionData->HitCount)
 	{
 		FinishTask(true);
 		return;
 	}
 
-	NextActionTime += ActionData.HitInterval;
+	NextActionTime += ActionData->HitInterval;
 }
 
 void UAbilityActionTask_HitTarget::Hit(AActor* TargetActor)
@@ -104,11 +104,11 @@ void UAbilityActionTask_HitTarget::Hit(AActor* TargetActor)
 	{
 		if (FURHitGameplayEffectContext* DamageContext = static_cast<FURHitGameplayEffectContext*>(EffectContext.Get()))
 		{
-			DamageContext->HitImpactCueTag = ActionData.HitImpactTag;
+			DamageContext->HitImpactCueTag = ActionData->HitImpactTag;
 		}
 	}
 	
-	UURCombatBlueprintLibrary::Hit(ASC, TargetActor, ActionData.HitEffects, EffectContext);
+	UURCombatBlueprintLibrary::Hit(ASC, TargetActor, ActionData->HitEffects, EffectContext);
 }
 
 void UAbilityActionTask_HitTarget::SetPhase(const EURHitTargetTaskPhase NewPhase)

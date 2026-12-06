@@ -15,15 +15,15 @@ enum class EMoveToType : uint8
 	ToLocation, // 타겟 위치로 이동
 };
 
-USTRUCT(BlueprintType, meta=(DisplayName="Move To"))
-struct FURAbilityAction_MoveTo : public FURAbilityActionBase
+UCLASS(meta=(DisplayName="Move To"))
+class URGAME_API UURAbilityActionMoveTo : public UURAbilityAction
 {
 	GENERATED_BODY()
 	
 public:
-	virtual bool HasValidData() const override { return Duration > SMALL_NUMBER; }
+	virtual bool HasValidData_Implementation() const override { return Duration > SMALL_NUMBER; }
 
-	virtual FURAbilityActionStartResult TryStartAbilityAction(class UURGameplayAbility_ActiveAbility* Ability, FURAbilityActionContext& InContext, const float TimelineElapsed) const override;
+	virtual FURAbilityActionStartResult TryStartAbilityAction_Implementation(class UURGameplayAbility_ActiveAbility* Ability, FURAbilityActionContext& InContext, const float TimelineElapsed) const override;
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="UR")
 	EMoveToType MoveToType = EMoveToType::ToLocation;

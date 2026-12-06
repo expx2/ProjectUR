@@ -10,12 +10,12 @@
 #include "GameFramework/Pawn.h"
 #include "Kismet/GameplayStatics.h"
 
-bool FURAbilityAction_SpawnHitTraceActor::HasValidData() const
+bool UURAbilityActionSpawnHitTraceActor::HasValidData_Implementation() const
 {
 	return HitTraceActorClass != nullptr;
 }
 
-FURAbilityActionStartResult FURAbilityAction_SpawnHitTraceActor::TryStartAbilityAction(
+FURAbilityActionStartResult UURAbilityActionSpawnHitTraceActor::TryStartAbilityAction_Implementation(
 	UURGameplayAbility_ActiveAbility* Ability,
 	FURAbilityActionContext& InContext,
 	const float TimelineElapsed) const

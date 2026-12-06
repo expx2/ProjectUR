@@ -50,9 +50,11 @@ public:
 		return { EURAbilityActionStartState::Failed, nullptr };
 	}
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="UR|Ability")
 	EURAbilityActionStartState State = EURAbilityActionStartState::Failed;
 
-	UAbilityActionTask* Task = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="UR|Ability")
+	TObjectPtr<UAbilityActionTask> Task = nullptr;
 };
 
 USTRUCT(BlueprintType)
@@ -68,16 +70,21 @@ public:
 	TWeakObjectPtr<AActor> TargetActorPtr;
 };
 
-USTRUCT(BlueprintType)
-struct FURAbilityActionBase
+UCLASS(Abstract, Const, DefaultToInstanced, EditInlineNew, CollapseCategories, Within=URGameplayAbility_ActiveAbility, Blueprintable)
+class URGAME_API UURAbilityAction : public UObject
 {
 	GENERATED_BODY()
 	
 public:
-	virtual ~FURAbilityActionBase() = default;
-	virtual bool HasValidData() const { return true; }
+	UFUNCTION(BlueprintNativeEvent, Category="UR|Ability")
+	bool HasValidData() const;
 	
-	virtual FURAbilityActionStartResult TryStartAbilityAction(class UURGameplayAbility_ActiveAbility* Ability, FURAbilityActionContext& InContext, const float TimelineElapsed) const { return FURAbilityActionStartResult::Completed(); }
+	virtual bool HasValidData_Implementation() const { return true; }
+	
+	UFUNCTION(BlueprintNativeEvent, Category="UR|Ability")
+	FURAbilityActionStartResult TryStartAbilityAction(class UURGameplayAbility_ActiveAbility* Ability, UPARAM(ref) FURAbilityActionContext& InContext, float TimelineElapsed) const;
+	
+	virtual FURAbilityActionStartResult TryStartAbilityAction_Implementation(class UURGameplayAbility_ActiveAbility* Ability, FURAbilityActionContext& InContext, const float TimelineElapsed) const { return FURAbilityActionStartResult::Completed(); }
 	
 	/** AbilityAction의 태스크가 실패했을 때 정책 */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="UR")

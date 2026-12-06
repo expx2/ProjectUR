@@ -5,7 +5,7 @@
 
 #include "AbilitySystem/AbilityTask/AbilityActionTask/AbilityActionTask_MeleeTrace.h"
 
-bool FURAbilityAction_MeleeTrace::HasValidData() const
+bool UURAbilityActionMeleeTrace::HasValidData_Implementation() const
 {
 	if (!Shape.IsValid() ||
 		MaxTargetCount < 1 || 
@@ -26,7 +26,7 @@ bool FURAbilityAction_MeleeTrace::HasValidData() const
 	return true;
 }
 
-FURAbilityActionStartResult FURAbilityAction_MeleeTrace::TryStartAbilityAction(
+FURAbilityActionStartResult UURAbilityActionMeleeTrace::TryStartAbilityAction_Implementation(
 	UURGameplayAbility_ActiveAbility* Ability,
 	FURAbilityActionContext& InContext, 
 	const float TimelineElapsed) const

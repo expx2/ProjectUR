@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "URAbilityActionBase.h"
+#include "Animation/AnimMontage.h"
 
 #include "URAbilityAction_PlayMontage.generated.h"
 
@@ -23,17 +24,15 @@ namespace EPlayMontageCompensationPolicy
 	};
 }
 
-class UAnimMontage;
-
-USTRUCT(BlueprintType, meta=(DisplayName="Play Montage"))
-struct FURAbilityAction_PlayMontage : public FURAbilityActionBase
+UCLASS(meta=(DisplayName="Play Montage"))
+class URGAME_API UURAbilityActionPlayMontage : public UURAbilityAction
 {
 	GENERATED_BODY()
 	
 public:
-	virtual bool HasValidData() const override { return IsValid(AnimMontage); }
+	virtual bool HasValidData_Implementation() const override { return IsValid(AnimMontage); }
 	
-	virtual FURAbilityActionStartResult TryStartAbilityAction(class UURGameplayAbility_ActiveAbility* Ability, FURAbilityActionContext& InContext, const float TimelineElapsed) const override;
+	virtual FURAbilityActionStartResult TryStartAbilityAction_Implementation(class UURGameplayAbility_ActiveAbility* Ability, FURAbilityActionContext& InContext, const float TimelineElapsed) const override;
 	
 	/** 지연 시간 보정 정책 */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="UR")

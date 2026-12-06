@@ -5,7 +5,7 @@
 
 #include "AbilitySystem/AbilityTask/AbilityActionTask/AbilityActionTask_FindTargetAndTrace.h"
 
-bool FURAbilityAction_FindTargetAndTrace::HasValidData() const
+bool UURAbilityActionFindTargetAndTrace::HasValidData_Implementation() const
 {
 	if (!Shape.IsValid() ||
 		MaxFindingTargetCount < 1 ||
@@ -26,7 +26,7 @@ bool FURAbilityAction_FindTargetAndTrace::HasValidData() const
 	return true;
 }
 
-FURAbilityActionStartResult FURAbilityAction_FindTargetAndTrace::TryStartAbilityAction(
+FURAbilityActionStartResult UURAbilityActionFindTargetAndTrace::TryStartAbilityAction_Implementation(
 	UURGameplayAbility_ActiveAbility* Ability,
 	FURAbilityActionContext& InContext, 
 	const float TimelineElapsed) const

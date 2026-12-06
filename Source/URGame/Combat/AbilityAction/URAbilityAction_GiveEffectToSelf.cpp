@@ -7,12 +7,12 @@
 #include "AbilitySystem/GameplayAbility/URGameplayAbility_ActiveAbility.h"
 #include "BlueprintLibrary/URCombatBlueprintLibrary.h"
 
-bool FURAbilityAction_GiveEffectToSelf::HasValidData() const
+bool UURAbilityActionGiveEffectToSelf::HasValidData_Implementation() const
 {
 	return !HitEffects.IsEmpty();
 }
 
-FURAbilityActionStartResult FURAbilityAction_GiveEffectToSelf::TryStartAbilityAction(
+FURAbilityActionStartResult UURAbilityActionGiveEffectToSelf::TryStartAbilityAction_Implementation(
 	UURGameplayAbility_ActiveAbility* Ability,
 	FURAbilityActionContext& InContext, 
 	const float TimelineElapsed) const

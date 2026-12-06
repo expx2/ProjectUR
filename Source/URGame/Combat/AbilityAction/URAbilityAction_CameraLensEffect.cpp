@@ -7,12 +7,12 @@
 #include "AbilitySystem/GameplayAbility/URGameplayAbility_ActiveAbility.h"
 #include "Particles/EmitterCameraLensEffectBase.h"
 
-bool FURAbilityAction_CameraLensEffect::HasValidData() const
+bool UURAbilityActionCameraLensEffect::HasValidData_Implementation() const
 {
 	return EffectClass.Get() != nullptr;
 }
 
-FURAbilityActionStartResult FURAbilityAction_CameraLensEffect::TryStartAbilityAction(
+FURAbilityActionStartResult UURAbilityActionCameraLensEffect::TryStartAbilityAction_Implementation(
 	UURGameplayAbility_ActiveAbility* Ability,
 	FURAbilityActionContext& InContext, 
 	const float TimelineElapsed) const

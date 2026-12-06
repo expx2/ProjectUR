@@ -4,17 +4,16 @@
 
 #include "CoreMinimal.h"
 #include "URAbilityActionBase.h"
-#include "StructUtils/InstancedStruct.h"
 
 #include "URAbilityAction_Custom.generated.h"
 
-USTRUCT(BlueprintType, meta=(DisplayName="Custom"))
-struct FURAbilityAction_Custom : public FURAbilityActionBase
+UCLASS(meta=(DisplayName="Custom"))
+class URGAME_API UURAbilityActionCustom : public UURAbilityAction
 {
 	GENERATED_BODY()
 	
 public:
-	virtual bool HasValidData() const override;
+	virtual bool HasValidData_Implementation() const override;
 	
-	virtual FURAbilityActionStartResult TryStartAbilityAction(class UURGameplayAbility_ActiveAbility* Ability, FURAbilityActionContext& InContext, const float TimelineElapsed) const override;
+	virtual FURAbilityActionStartResult TryStartAbilityAction_Implementation(class UURGameplayAbility_ActiveAbility* Ability, FURAbilityActionContext& InContext, const float TimelineElapsed) const override;
 };

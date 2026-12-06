@@ -5,7 +5,7 @@
 #include "AbilitySystem/GameplayAbility/URGameplayAbility_ActiveAbility.h"
 #include "AbilitySystem/AbilityTask/AbilityActionTask/AbilityActionTask_HitTarget.h"
 
-bool FURAbilityAction_HitTarget::HasValidData() const
+bool UURAbilityActionHitTarget::HasValidData_Implementation() const
 {
 	if (HitCount < 1)
 	{
@@ -24,7 +24,7 @@ bool FURAbilityAction_HitTarget::HasValidData() const
 	return true;
 }
 
-FURAbilityActionStartResult FURAbilityAction_HitTarget::TryStartAbilityAction(
+FURAbilityActionStartResult UURAbilityActionHitTarget::TryStartAbilityAction_Implementation(
 	UURGameplayAbility_ActiveAbility* Ability,
 	FURAbilityActionContext& InContext,
 	const float TimelineElapsed) const

@@ -6,7 +6,7 @@
 #include "AbilitySystem/AbilityTask/AbilityActionTask/AbilityActionTask_PlayMontageAndWait.h"
 #include "AbilitySystem/GameplayAbility/URGameplayAbility_ActiveAbility.h"
 
-FURAbilityActionStartResult FURAbilityAction_PlayMontage::TryStartAbilityAction(
+FURAbilityActionStartResult UURAbilityActionPlayMontage::TryStartAbilityAction_Implementation(
 	UURGameplayAbility_ActiveAbility* Ability,
 	FURAbilityActionContext& InContext, 
 	const float TimelineElapsed) const

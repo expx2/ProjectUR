@@ -10,15 +10,15 @@
 #include "URAbilityAction_FindTargetAndTrace.generated.h"
 
 
-USTRUCT(BlueprintType, meta=(DisplayName="Find Target And Trace"))
-struct FURAbilityAction_FindTargetAndTrace : public FURAbilityActionBase
+UCLASS(meta=(DisplayName="Find Target And Trace"))
+class URGAME_API UURAbilityActionFindTargetAndTrace : public UURAbilityAction
 {
 	GENERATED_BODY()
 	
 public:
-	virtual bool HasValidData() const override;
+	virtual bool HasValidData_Implementation() const override;
 	
-	virtual FURAbilityActionStartResult TryStartAbilityAction(class UURGameplayAbility_ActiveAbility* Ability, FURAbilityActionContext& InContext, const float TimelineElapsed) const override;
+	virtual FURAbilityActionStartResult TryStartAbilityAction_Implementation(class UURGameplayAbility_ActiveAbility* Ability, FURAbilityActionContext& InContext, const float TimelineElapsed) const override;
 	
 	/** Trace를 진행할 타겟의 최대 수 */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="UR")

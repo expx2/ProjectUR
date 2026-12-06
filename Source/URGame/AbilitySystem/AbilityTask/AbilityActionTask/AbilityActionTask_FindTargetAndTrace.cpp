@@ -17,13 +17,13 @@
 
 UAbilityActionTask_FindTargetAndTrace* UAbilityActionTask_FindTargetAndTrace::FindTargetAndTrace(
 	UURGameplayAbility_ActiveAbility* OwningAbility, 
-	const FURAbilityAction_FindTargetAndTrace& ActionData,
+	const UURAbilityActionFindTargetAndTrace& ActionData,
 	AActor* TargetActor, 
 	float ElapsedTime)
 {
 	UAbilityActionTask_FindTargetAndTrace* Task = NewAbilityTask<UAbilityActionTask_FindTargetAndTrace>(OwningAbility);
 	Task->bTickingTask = true;
-	Task->ActionData = ActionData;
+	Task->ActionData = &ActionData;
 	Task->AbilityTargetActor = TargetActor;
 	Task->ElapsedTime = FMath::Max(ElapsedTime, 0.0f);
 	return Task;
@@ -47,11 +47,11 @@ void UAbilityActionTask_FindTargetAndTrace::Activate()
 {
 	Super::Activate();
 	
-	TargetContainers.Reserve(ActionData.MaxFindingTargetCount);
+	TargetContainers.Reserve(ActionData->MaxFindingTargetCount);
 	ActivationWorldSeconds = GetWorld()->GetGameState()->GetServerWorldTimeSeconds() - ElapsedTime;
-	CastingEndTime = ActivationWorldSeconds + ActionData.CastingDuration;
-	TargetChasingEndTime = ActivationWorldSeconds + ActionData.ChasingDurationDuringCasting;
-	NextActionTime = ActionData.bHasCasting ? CastingEndTime : ActivationWorldSeconds;
+	CastingEndTime = ActivationWorldSeconds + ActionData->CastingDuration;
+	TargetChasingEndTime = ActivationWorldSeconds + ActionData->ChasingDurationDuringCasting;
+	NextActionTime = ActionData->bHasCasting ? CastingEndTime : ActivationWorldSeconds;
 	
 	SetPhase(EURTraceAtTargetTaskPhase::FindingTarget);
 }
@@ -79,7 +79,7 @@ void UAbilityActionTask_FindTargetAndTrace::FindTarget()
 	UURCollisionBlueprintLibrary::GetDamageableActors(
 		GetWorld(),
 		UURGameBlueprintLibrary::GetFeetLocation(AvatarActor),
-		ActionData.FindingTargetRange,
+		ActionData->FindingTargetRange,
 		200.f,
 		UURCombatBlueprintLibrary::GetRelativeTargetFaction(ActiveAbility->GetTargetFactions(), AvatarActor),
 		AvatarActor,
@@ -98,7 +98,7 @@ void UAbilityActionTask_FindTargetAndTrace::FindTarget()
 		SetCount++;
 	}
 	
-	if (SetCount < ActionData.MaxFindingTargetCount)
+	if (SetCount < ActionData->MaxFindingTargetCount)
 	{
 		for (AActor* Actor : TargetableActors)
 		{
@@ -115,7 +115,7 @@ void UAbilityActionTask_FindTargetAndTrace::FindTarget()
 			TargetContainers.Add(Container);
 			SetCount++;
 		
-			if (SetCount >= ActionData.MaxFindingTargetCount)
+			if (SetCount >= ActionData->MaxFindingTargetCount)
 			{
 				break;
 			}
@@ -240,18 +240,18 @@ void UAbilityActionTask_FindTargetAndTrace::Trace()
 
 			FVector Location = Container.Location;
 			// Location은 바닥 위치이므로 Shape의 HalfHeight만큼 올려 Shape의 바닥을 맞춘다. 
-			Location.Z += ActionData.Shape.Get<FURColliderShape>().HalfHeight;
+			Location.Z += ActionData->Shape.Get<FURColliderShape>().HalfHeight;
 			
 			UURCollisionBlueprintLibrary::GetDamageableActors(
 				this,
 				Location,
 				FVector::ForwardVector,
-				ActionData.Shape,
+				ActionData->Shape,
 				UURCombatBlueprintLibrary::GetRelativeTargetFaction(ActiveAbility->GetTargetFactions(), AvatarActor),
 				AvatarActor,
 				TargetableActors);
 			
-			if (TargetableActors.Num() <= ActionData.MaxTargetCount)
+			if (TargetableActors.Num() <= ActionData->MaxTargetCount)
 			{
 				// 추가로 걸러낼 필요 없으면(0명이어도) 바로 Hit
 				Hit(TargetableActors);
@@ -262,7 +262,7 @@ void UAbilityActionTask_FindTargetAndTrace::Trace()
 				TArray<AActor*> PriorTargets;
 				UURCombatBlueprintLibrary::ResolveTargets(
 					TargetableActors,
-					ActionData.MaxTargetCount,
+					ActionData->MaxTargetCount,
 					Container.Target.Get(),
 					PriorTargets,
 					HitActors);
@@ -272,7 +272,7 @@ void UAbilityActionTask_FindTargetAndTrace::Trace()
 			}
 			
 			// Cue
-			if (UParticleSystem* Particle = ActionData.HitParticle.Get())
+			if (UParticleSystem* Particle = ActionData->HitParticle.Get())
 			{
 				FGameplayCueParameters Params;
 				Params.Location = Container.Location;
@@ -303,7 +303,7 @@ void UAbilityActionTask_FindTargetAndTrace::Hit(TArray<AActor*> Targets)
 	{
 		if (FURHitGameplayEffectContext* DamageContext = static_cast<FURHitGameplayEffectContext*>(EffectContext.Get()))
 		{
-			DamageContext->HitImpactCueTag = ActionData.HitImpactCueTag;
+			DamageContext->HitImpactCueTag = ActionData->HitImpactCueTag;
 		}
 	}
 	
@@ -315,10 +315,10 @@ void UAbilityActionTask_FindTargetAndTrace::Hit(TArray<AActor*> Targets)
 			continue;
 		}
 		
-		UURCombatBlueprintLibrary::Hit(ASC, Actor, ActionData.HitEffects, EffectContext);
+		UURCombatBlueprintLibrary::Hit(ASC, Actor, ActionData->HitEffects, EffectContext);
 
 		SetCount++;
-		if (SetCount >= ActionData.MaxTargetCount)
+		if (SetCount >= ActionData->MaxTargetCount)
 		{
 			// 정상 경로에선 Targets로 제한된 수의 액터가 넘어오긴 함.
 			return;
@@ -344,14 +344,14 @@ void UAbilityActionTask_FindTargetAndTrace::SetPhase(EURTraceAtTargetTaskPhase N
 	
 	if (NewPhase == EURTraceAtTargetTaskPhase::Casting)
 	{
-		if (!ActionData.bHasCasting || ActionData.CastingDuration <= SMALL_NUMBER)
+		if (!ActionData->bHasCasting || ActionData->CastingDuration <= SMALL_NUMBER)
 		{
 			// 캐스팅 없는 스킬
 			SetPhase(EURTraceAtTargetTaskPhase::Action);
 			return;
 		}
 		
-		if (ActionData.bShowIndicator && 
+		if (ActionData->bShowIndicator &&
 			GetOwnerActor() && 
 			GetOwnerActor()->HasAuthority())
 		{
@@ -364,9 +364,9 @@ void UAbilityActionTask_FindTargetAndTrace::SetPhase(EURTraceAtTargetTaskPhase N
 					Container.Indicator = AAbilityIndicatorActor::Spawn(
 						GetWorld(),
 						Transform,
-						ActionData.Shape,
+						ActionData->Shape,
 						ActivationWorldSeconds,
-						ActionData.CastingDuration);
+						ActionData->CastingDuration);
 				}
 			}
 		}

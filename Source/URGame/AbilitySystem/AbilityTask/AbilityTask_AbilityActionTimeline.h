@@ -5,7 +5,6 @@
 #include "CoreMinimal.h"
 #include "Abilities/Tasks/AbilityTask.h"
 #include "Combat/AbilityAction/URAbilityActionBase.h"
-#include "StructUtils/InstancedStruct.h"
 #include "AbilityTask_AbilityActionTimeline.generated.h"
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FAbilityActionTimelineDelegate);
@@ -47,7 +46,7 @@ class URGAME_API UAbilityTask_AbilityActionTimeline : public UAbilityTask
 	GENERATED_BODY()
 	
 public:
-	static UAbilityTask_AbilityActionTimeline* AbilityActionTimeline(UURGameplayAbility_ActiveAbility* OwningAbility, const TArray<TInstancedStruct<FURAbilityActionBase>>& Actions, const FURAbilityActionContext& ActionContext, const double LatencyCompensation, const FFloatRange& BlockMovementTimeRange, const FFloatRange& BlockRotationTimeRange);
+	static UAbilityTask_AbilityActionTimeline* AbilityActionTimeline(UURGameplayAbility_ActiveAbility* OwningAbility, const TArray<TObjectPtr<UURAbilityAction>>& Actions, const FURAbilityActionContext& ActionContext, const double LatencyCompensation, const FFloatRange& BlockMovementTimeRange, const FFloatRange& BlockRotationTimeRange);
 	
 	virtual void TickTask(float DeltaTime) override;
 	
@@ -89,7 +88,8 @@ protected:
 	void FinishTask(bool bIsSuccess);
 	
 	
-	TArray<TInstancedStruct<FURAbilityActionBase>> Actions;
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UURAbilityAction>> Actions;
 	FURAbilityActionContext ActionContext;
 	double LatencyCompensation;
 	FFloatRange BlockMovementTimeRange;

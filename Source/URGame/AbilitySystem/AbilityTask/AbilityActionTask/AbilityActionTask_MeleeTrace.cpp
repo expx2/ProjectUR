@@ -14,13 +14,13 @@
 
 UAbilityActionTask_MeleeTrace* UAbilityActionTask_MeleeTrace::MeleeTrace(
 	UURGameplayAbility_ActiveAbility* OwningAbility,
-	const FURAbilityAction_MeleeTrace& ActionData,
+	const UURAbilityActionMeleeTrace& ActionData,
 	AActor* TargetActor,
 	const float ElapsedTime)
 {
 	UAbilityActionTask_MeleeTrace* Task = NewAbilityTask<UAbilityActionTask_MeleeTrace>(OwningAbility);
 	Task->bTickingTask = true;
-	Task->ActionData = ActionData;
+	Task->ActionData = &ActionData;
 	Task->AbilityTargetActor = TargetActor;
 	Task->ElapsedTime = FMath::Max(ElapsedTime, 0.0f);
 	Task->LastHitActors.Reserve(ActionData.MaxTargetCount);
@@ -46,8 +46,8 @@ void UAbilityActionTask_MeleeTrace::Activate()
 	Super::Activate();
 	
 	ActivationWorldSeconds = GetWorld()->GetGameState()->GetServerWorldTimeSeconds() - ElapsedTime;
-	CastingEndTime = ActivationWorldSeconds + ActionData.CastingDuration;
-	NextActionTime = ActionData.bHasCasting ? CastingEndTime : ActivationWorldSeconds;
+	CastingEndTime = ActivationWorldSeconds + ActionData->CastingDuration;
+	NextActionTime = ActionData->bHasCasting ? CastingEndTime : ActivationWorldSeconds;
 	
 	SetPhase(EURMeleeTraceTaskPhase::Casting);
 	
@@ -136,12 +136,12 @@ void UAbilityActionTask_MeleeTrace::Trace()
 			this,
 			Location,
 			Direction,
-			ActionData.Shape,
+			ActionData->Shape,
 			UURCombatBlueprintLibrary::GetRelativeTargetFaction(ActiveAbility->GetTargetFactions(), AvatarActor),
 			AvatarActor,
 			TargetableActors);
 		
-		if (TargetableActors.Num() <= ActionData.MaxTargetCount)
+		if (TargetableActors.Num() <= ActionData->MaxTargetCount)
 		{
 			// 추가로 걸러낼 필요 없으면(0명이어도) 바로 Hit
 			Hit(TargetableActors);
@@ -159,7 +159,7 @@ void UAbilityActionTask_MeleeTrace::Trace()
 			
 			UURCombatBlueprintLibrary::ResolveTargets(
 				TargetableActors, 
-				ActionData.MaxTargetCount,
+				ActionData->MaxTargetCount,
 				AbilityTargetActor.Get(),
 				PriorTargets,
 				HitActors);
@@ -171,18 +171,18 @@ void UAbilityActionTask_MeleeTrace::Trace()
 	
 	TraceCount++;
 	
-	if (TraceCount >= ActionData.HitCount)
+	if (TraceCount >= ActionData->HitCount)
 	{
 		FinishTask(true);
 		return;
 	}
 	
-	NextActionTime += ActionData.HitInterval;
+	NextActionTime += ActionData->HitInterval;
 }
 
 void UAbilityActionTask_MeleeTrace::Hit(TArray<AActor*> Targets)
 {
-	LastHitActors.Empty(ActionData.MaxTargetCount);
+	LastHitActors.Empty(ActionData->MaxTargetCount);
 	
 	UAbilitySystemComponent* ASC = Ability->GetAbilitySystemComponentFromActorInfo();
 	UURGameplayAbility_ActiveAbility* ActiveAbility = Cast<UURGameplayAbility_ActiveAbility>(Ability);
@@ -197,7 +197,7 @@ void UAbilityActionTask_MeleeTrace::Hit(TArray<AActor*> Targets)
 	{
 		if (FURHitGameplayEffectContext* DamageContext = static_cast<FURHitGameplayEffectContext*>(EffectContext.Get()))
 		{
-			DamageContext->HitImpactCueTag = ActionData.HitImpactCueTag;
+			DamageContext->HitImpactCueTag = ActionData->HitImpactCueTag;
 		}
 	}
 	
@@ -209,13 +209,13 @@ void UAbilityActionTask_MeleeTrace::Hit(TArray<AActor*> Targets)
 			continue;
 		}
 		
-		if (UURCombatBlueprintLibrary::Hit(ASC, Actor, ActionData.HitEffects, EffectContext))
+		if (UURCombatBlueprintLibrary::Hit(ASC, Actor, ActionData->HitEffects, EffectContext))
 		{
 			LastHitActors.Add(Actor);
 		}
 
 		SetCount++;
-		if (SetCount >= ActionData.MaxTargetCount)
+		if (SetCount >= ActionData->MaxTargetCount)
 		{
 			// 정상 경로에선 Targets로 제한된 수의 액터가 넘어오긴 함.
 			return;
@@ -235,14 +235,14 @@ void UAbilityActionTask_MeleeTrace::SetPhase(EURMeleeTraceTaskPhase NewPhase)
 	
 	if (NewPhase == EURMeleeTraceTaskPhase::Casting)
 	{
-		if (!ActionData.bHasCasting || ActionData.CastingDuration <= SMALL_NUMBER)
+		if (!ActionData->bHasCasting || ActionData->CastingDuration <= SMALL_NUMBER)
 		{
 			// 캐스팅 없는 스킬
 			SetPhase(EURMeleeTraceTaskPhase::Action);
 			return;
 		}
 		
-		if (ActionData.bShowIndicator && 
+		if (ActionData->bShowIndicator &&
 			GetOwnerActor() && 
 			GetOwnerActor()->HasAuthority())
 		{
@@ -254,9 +254,9 @@ void UAbilityActionTask_MeleeTrace::SetPhase(EURMeleeTraceTaskPhase NewPhase)
 			Indicator = AAbilityIndicatorActor::Spawn(
 				GetWorld(),
 				Transform,
-				ActionData.Shape,
+				ActionData->Shape,
 				ActivationWorldSeconds,
-				ActionData.CastingDuration);
+				ActionData->CastingDuration);
 		}
 		
 		return;
@@ -279,11 +279,11 @@ void UAbilityActionTask_MeleeTrace::GetLocationAndDirection(FVector& Location, F
 	if (AActor* AvatarActor = GetAvatarActor())
 	{
 		Direction = AvatarActor->GetActorForwardVector().GetSafeNormal2D();
-		Direction = Direction.RotateAngleAxis(ActionData.DirectionOffset, FVector::UpVector);
+		Direction = Direction.RotateAngleAxis(ActionData->DirectionOffset, FVector::UpVector);
 		
 		Location = UURGameBlueprintLibrary::GetFeetLocation(AvatarActor);
 		// Location은 바닥 위치이므로 Shape의 HalfHeight만큼 올려 Shape의 바닥을 맞춘다. 
-		Location.Z += ActionData.Shape.Get<FURColliderShape>().HalfHeight;
-		Location += Direction.Rotation().RotateVector(ActionData.LocationOffset);
+		Location.Z += ActionData->Shape.Get<FURColliderShape>().HalfHeight;
+		Location += Direction.Rotation().RotateVector(ActionData->LocationOffset);
 	}
 }
